@@ -6,13 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- New example `examples/cdn-library/`: one HTML file that loads `rocketbox-threejs` and three.js from one jsDelivr import map, with no install and no build step, plays `idle` and waves on a button. It is live on the demo site's Examples page. Thanks to [@DYNOSuprovo](https://github.com/DYNOSuprovo) ([#322](https://github.com/ch-bas/rocketbox-threejs/pull/322), [#100](https://github.com/ch-bas/rocketbox-threejs/issues/100)).
+- Demo: Copy link keeps the Loop switch when it differs from the clip's default (`loop=true` or `loop=false`) and the picked expression (`expression=<name>`), and the opened link shows both as copied. Thanks to [@JayChauhan2](https://github.com/JayChauhan2) ([#353](https://github.com/ch-bas/rocketbox-threejs/pull/353), [#347](https://github.com/ch-bas/rocketbox-threejs/issues/347)).
+
+### Changed
+
+- Docs: the wiki pages "Getting started" and "Rig and animation" and the npm README describe `play(clip, { then })`, `pause()`, `resume()` and `paused`. Thanks to [@NeonKern3l](https://github.com/NeonKern3l) ([#356](https://github.com/ch-bas/rocketbox-threejs/pull/356), [#349](https://github.com/ch-bas/rocketbox-threejs/issues/349)).
+- Wiki: Home and Getting started link to the live demo. Thanks to [@TEJAS-KATKAR](https://github.com/TEJAS-KATKAR) ([#352](https://github.com/ch-bas/rocketbox-threejs/pull/352), [#39](https://github.com/ch-bas/rocketbox-threejs/issues/39)).
+- The linked-folder tests in `scripts/` and `pipeline/` make directory junctions on Windows, so they run without symlink privileges. Thanks to [@guobingke](https://github.com/guobingke) ([#362](https://github.com/ch-bas/rocketbox-threejs/pull/362), [#267](https://github.com/ch-bas/rocketbox-threejs/issues/267)).
+- `scripts/check-release.mjs` also checks the `rocketbox-threejs` version in the examples' import maps: it must be exact, published, and the same as the `package.json` pins ([#100](https://github.com/ch-bas/rocketbox-threejs/issues/100)).
+
 ### Fixed
 
-- The nine translated READMEs say under Privacy, as the English one does, that the demo footer's Don't count me switch sets GoatCounter's `skipgc` flag, so the browser sends no counting requests.
-- `fetch-avatars`: an invalid `--base` names the value and explains that the folder holding `index.json` needs an HTTP or HTTPS URL.
-- Demo: the animation-load error message returns when stepping back to an avatar whose clips failed to load, and stays hidden when its animations loaded ([#346](https://github.com/ch-bas/rocketbox-threejs/issues/346)).
-- Demo: Copy link keeps the Loop switch when it differs from the clip's default (`loop=true` or `loop=false`) and the expression picked in the Expression menu (`expression=happy`), so the opened link plays the clip the same way and its menu no longer says Neutral on a smiling face.
-- Wiki: Home and Getting started now link to the live demo.
+- Demo: "Animations could not load for this avatar." shows again after stepping to the next avatar and back before it arrives; the cancelled load had hidden it. Thanks to [@emirhanayyildiz](https://github.com/emirhanayyildiz) ([#351](https://github.com/ch-bas/rocketbox-threejs/pull/351), [#346](https://github.com/ch-bas/rocketbox-threejs/issues/346)).
+- `fetch-avatars`: a `--base` that is not an `http(s)` URL (`foo`, `localhost:8080`, `file:///…`) gives a line that names the option and the value, in place of a bare "Invalid URL". Thanks to [@gavloz-dev](https://github.com/gavloz-dev) ([#355](https://github.com/ch-bas/rocketbox-threejs/pull/355), [#348](https://github.com/ch-bas/rocketbox-threejs/issues/348)).
+- The nine translated READMEs say under Privacy, as the English one does, that the demo footer's Don't count me switch sets `skipgc`, so no counting requests are sent. Thanks to [@JayChauhan2](https://github.com/JayChauhan2) ([#354](https://github.com/ch-bas/rocketbox-threejs/pull/354), [#350](https://github.com/ch-bas/rocketbox-threejs/issues/350)).
 
 ## [0.3.0] - 2026-12-24
 
