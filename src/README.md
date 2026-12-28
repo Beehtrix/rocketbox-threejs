@@ -61,7 +61,7 @@ if (wave) animator.play(wave);
 // every frame: animator.update(delta);
 ```
 
-To wave once and go back to idle, pass the next clip: `animator.play(wave, { then: idle })`.
+To wave once and go back to idle, pass the next clip: `animator.play(wave, { then: idle })`, with `idle` from `clips.clipFor('idle', avatar)`.
 
 Free it when you are done:
 
