@@ -247,7 +247,9 @@ done
 node --test examples/examples.test.mjs
 ```
 
-Commit the three `package.json` and `package-lock.json` files. The site does not wait for this: the Pages workflow builds the examples on the repository's `src/lib/` (`--mode source`).
+`examples/cdn-library` has no `package.json`: it takes the loader from jsDelivr, at the same version. Change it by hand in three places: the `rocketbox-threejs@<version>` address in the import map of `examples/cdn-library/index.html`, the "pinned to" text in `examples/cdn-library/README.md`, and the `rocketbox-threejs` line under Versions in `examples/README.md`. The test above fails while the three disagree with the Vite examples, and `node scripts/check-release.mjs` fails on an import map that was left behind.
+
+Commit the three `package.json` and `package-lock.json` files with those three. The site does not wait for this: the Pages workflow builds the Vite examples on the repository's `src/lib/` (`--mode source`).
 
 ## Licence
 
