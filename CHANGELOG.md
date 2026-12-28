@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `fetch-avatars`: an invalid `--base` names the value and explains that the folder holding `index.json` needs an HTTP or HTTPS URL.
 - Demo: the animation-load error message returns when stepping back to an avatar whose clips failed to load, and stays hidden when its animations loaded ([#346](https://github.com/ch-bas/rocketbox-threejs/issues/346)).
 - Demo: Copy link keeps the Loop switch when it differs from the clip's default (`loop=true` or `loop=false`) and the expression picked in the Expression menu (`expression=happy`), so the opened link plays the clip the same way and its menu no longer says Neutral on a smiling face.
+- Wiki: Home and Getting started now link to the live demo.
 
 ## [0.3.0] - 2026-12-24
 
