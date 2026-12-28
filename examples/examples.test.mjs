@@ -497,7 +497,12 @@ test('cdn-library: one import map with exact versions, one copy of three, the re
   const pin = JSON.parse(read('vite-library', 'package.json')).dependencies['rocketbox-threejs'];
   assert.match(pin, /^\d+\.\d+\.\d+$/);
   assert.equal(imports['rocketbox-threejs'], `https://cdn.jsdelivr.net/npm/rocketbox-threejs@${pin}/dist/index.js`);
-  assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), /\+esm/);
+  // Outside the comments: cut at every opening mark and keep what follows its closing one.
+  const shown = html
+    .split('<!--')
+    .map((part, i) => (i === 0 ? part : part.includes('-->') ? part.slice(part.indexOf('-->') + 3) : ''))
+    .join('');
+  assert.doesNotMatch(shown, /\+esm/);
   // The import map comes before the module script, or the browser ignores it.
   assert.ok(maps[0].index < html.indexOf('<script type="module"'));
   // The README and the versions list name the same two versions.
