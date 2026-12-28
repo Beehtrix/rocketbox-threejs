@@ -6,10 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Fixed
-
-- `node examples/fetch-avatars.mjs <example> --base <url>` accepts a URL with a query or a fragment: the query goes on every request, and `index.json` is no longer blamed for a file outside the download folder ([#368](https://github.com/ch-bas/rocketbox-threejs/issues/368)).
-
 ## [0.3.1] - 2026-12-28
 
 Fixes and documentation after 0.3.0, nearly all from outside contributors, and one new example: the loader from a CDN in a single HTML file. The demo's Copy link keeps the Loop switch and the picked expression, a failed animation load keeps its message, and `fetch-avatars` explains a wrong `--base`. The library's API is unchanged.
@@ -34,6 +30,7 @@ Fixes and documentation after 0.3.0, nearly all from outside contributors, and o
 - Demo: "Animations could not load for this avatar." shows again after stepping to the next avatar and back before it arrives; the cancelled load had hidden it. Thanks to [@emirhanayyildiz](https://github.com/emirhanayyildiz) ([#351](https://github.com/ch-bas/rocketbox-threejs/pull/351), [#346](https://github.com/ch-bas/rocketbox-threejs/issues/346)).
 - `fetch-avatars`: a `--base` that is not an `http(s)` URL (`foo`, `localhost:8080`, `file:///…`) gives a line that names the option and the value, in place of a bare "Invalid URL". Thanks to [@gavloz-dev](https://github.com/gavloz-dev) ([#355](https://github.com/ch-bas/rocketbox-threejs/pull/355), [#348](https://github.com/ch-bas/rocketbox-threejs/issues/348)).
 - The nine translated READMEs say under Privacy, as the English one does, that the demo footer's Don't count me switch sets `skipgc`, so no counting requests are sent. Thanks to [@JayChauhan2](https://github.com/JayChauhan2) ([#354](https://github.com/ch-bas/rocketbox-threejs/pull/354), [#350](https://github.com/ch-bas/rocketbox-threejs/issues/350)).
+- `node examples/fetch-avatars.mjs <example> --base <url>` accepts a URL with a query or a fragment: the query goes on every request, and `index.json` is no longer blamed for a file outside the download folder. Thanks to [@imanhaikal](https://github.com/imanhaikal) ([#373](https://github.com/ch-bas/rocketbox-threejs/pull/373), [#368](https://github.com/ch-bas/rocketbox-threejs/issues/368)).
 - `loadAvatar` stops calling `onProgress` once its signal aborts, even when a custom loader keeps downloading. Thanks to [@guobingke](https://github.com/guobingke) ([#370](https://github.com/ch-bas/rocketbox-threejs/pull/370)).
 
 ## [0.3.0] - 2026-12-24
