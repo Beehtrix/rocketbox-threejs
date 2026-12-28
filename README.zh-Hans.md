@@ -156,7 +156,7 @@ Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。[候
 
 ## 快速上手
 
-可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的 HTML 单文件、基于 Vite 的加载器示例（两个细节层级的人群）、React Three Fiber、MediaPipe 面部捕捉，以及用 FrontFamily 构建的头像表格和 three.js 查看器（[`examples/react-avatar-table/`](examples/react-avatar-table/)）。也可以[在演示网站上在线试用](https://ch-bas.github.io/rocketbox-threejs/#examples)。
+可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的 HTML 单文件、通过 import map 从 CDN 加载的加载器示例（同样无需构建步骤）、基于 Vite 的加载器示例（两个细节层级的人群）、React Three Fiber、MediaPipe 面部捕捉，以及用 FrontFamily 构建的头像表格和 three.js 查看器（[`examples/react-avatar-table/`](examples/react-avatar-table/)）。也可以[在演示网站上在线试用](https://ch-bas.github.io/rocketbox-threejs/#examples)。
 
 从 npm 安装加载器；three.js 是 peer dependency。该包仅支持 ESM（没有 CommonJS 构建）：请用 `import` 加载，或在 Node 22.12+ 和 20.19+ 上用 `require()` 加载；更旧的版本请使用 `await import('rocketbox-threejs')`：
 
@@ -450,7 +450,7 @@ pipeline/   下载（download.mjs）、Blender 转换（convert.py）、
             convert-anim.py、build-anims.mjs）
 src/        rocketbox-threejs 加载器：lib/（源码）、test/（Vitest）
 demo/       用于浏览转换后虚拟形象的 Vite 页面
-examples/   可运行示例：纯 HTML、Vite、React Three Fiber、面部捕捉、头像表格
+examples/   可运行示例：纯 HTML、从 CDN 加载的加载器、Vite、React Three Fiber、面部捕捉、头像表格
 docs/       各阶段报告、上游目录、API 参考
 cache/      下载的源文件（不提交）
 out/        构建输出：.glb 文件、thumbs/、animations/、raw/、report.json、

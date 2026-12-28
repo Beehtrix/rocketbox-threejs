@@ -156,7 +156,7 @@ Rocketbox के एनिमेशन दो skeletons पर बनाए ग�
 
 ## क्विक स्टार्ट
 
-कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप वाली एक HTML फ़ाइल, Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़), React Three Fiber, MediaPipe फ़ेस ट्रैकिंग, और three.js व्यूअर के साथ FrontFamily से बनी अवतार टेबल ([`examples/react-avatar-table/`](examples/react-avatar-table/))। आप इन्हें [डेमो साइट पर लाइव आज़मा भी सकते हैं](https://ch-bas.github.io/rocketbox-threejs/#examples)।
+कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप वाली एक HTML फ़ाइल, import map के ज़रिए CDN से लोडर (यह भी बिना बिल्ड स्टेप के), Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़), React Three Fiber, MediaPipe फ़ेस ट्रैकिंग, और three.js व्यूअर के साथ FrontFamily से बनी अवतार टेबल ([`examples/react-avatar-table/`](examples/react-avatar-table/))। आप इन्हें [डेमो साइट पर लाइव आज़मा भी सकते हैं](https://ch-bas.github.io/rocketbox-threejs/#examples)।
 
 लोडर को npm से इंस्टॉल करें; three.js एक peer dependency है। यह पैकेज केवल ESM है (कोई CommonJS build नहीं है): इसे `import` से लोड करें, या Node 22.12+ और 20.19+ पर `require()` से; पुराने वर्ज़न पर `await import('rocketbox-threejs')` इस्तेमाल करें:
 
@@ -450,7 +450,7 @@ pipeline/   डाउनलोड (download.mjs), Blender कन्वर्ज�
             convert-anim.py, build-anims.mjs)
 src/        rocketbox-threejs लोडर: lib/ (सोर्स), test/ (Vitest)
 demo/       कन्वर्ट किए गए अवतार ब्राउज़ करने के लिए एक Vite पेज
-examples/   चलने वाले उदाहरण: सादा HTML, Vite, React Three Fiber, फ़ेस ट्रैकिंग, अवतार टेबल
+examples/   चलने वाले उदाहरण: सादा HTML, CDN से लोडर, Vite, React Three Fiber, फ़ेस ट्रैकिंग, अवतार टेबल
 docs/       फ़ेज़ रिपोर्ट, upstream कैटलॉग, API रेफ़रेंस
 cache/      डाउनलोड किए गए सोर्स (कमिट नहीं होते)
 out/        बिल्ड आउटपुट: .glb फ़ाइलें, thumbs/, animations/, raw/, report.json,

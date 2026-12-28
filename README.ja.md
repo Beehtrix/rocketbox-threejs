@@ -156,7 +156,7 @@ Rocketbox のアニメーションは、女性用と男性用の 2 つのスケ�
 
 ## クイックスタート
 
-そのまま動かせるサンプルが [`examples/`](examples/) にあります：ビルド不要の単一 HTML ファイル、Vite を使ったローダー（2 段階の詳細レベルを持つ群衆）、React Three Fiber、MediaPipe によるフェイストラッキング、そして FrontFamily で作ったアバター一覧表と three.js ビューア（[`examples/react-avatar-table/`](examples/react-avatar-table/)）です。[デモサイトでそのまま試すこともできます](https://ch-bas.github.io/rocketbox-threejs/#examples)。
+そのまま動かせるサンプルが [`examples/`](examples/) にあります：ビルド不要の単一 HTML ファイル、import map で CDN から読み込むローダー（こちらもビルド不要）、Vite を使ったローダー（2 段階の詳細レベルを持つ群衆）、React Three Fiber、MediaPipe によるフェイストラッキング、そして FrontFamily で作ったアバター一覧表と three.js ビューア（[`examples/react-avatar-table/`](examples/react-avatar-table/)）です。[デモサイトでそのまま試すこともできます](https://ch-bas.github.io/rocketbox-threejs/#examples)。
 
 ローダーは npm からインストールします。three.js は peer dependency です。このパッケージは ESM 専用です（CommonJS ビルドはありません）。`import` で読み込んでください。Node 22.12 以降または 20.19 以降では `require()` も使えます。それより古いバージョンでは `await import('rocketbox-threejs')` を使ってください：
 
@@ -450,7 +450,7 @@ pipeline/   ダウンロード（download.mjs）、Blender 変換（convert.py�
             convert-anim.py、build-anims.mjs）
 src/        rocketbox-threejs ローダー：lib/（ソース）、test/（Vitest）
 demo/       変換済みアバターを閲覧する Vite ページ
-examples/   動かせるサンプル：素の HTML、Vite、React Three Fiber、フェイストラッキング、アバター一覧表
+examples/   動かせるサンプル：素の HTML、CDN から読み込むローダー、Vite、React Three Fiber、フェイストラッキング、アバター一覧表
 docs/       フェーズごとのレポート、上流カタログ、API リファレンス
 cache/      ダウンロードしたソース（コミットしない）
 out/        ビルド出力：.glb ファイル、thumbs/、animations/、raw/、report.json、

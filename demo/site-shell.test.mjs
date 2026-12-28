@@ -12,7 +12,7 @@ import { test } from 'node:test';
 const here = import.meta.dirname;
 const read = (...parts) => readFileSync(join(here, ...parts), 'utf8');
 
-const EXAMPLES = ['plain-html', 'vite-library', 'react-three-fiber', 'face-tracking', 'react-avatar-table'];
+const EXAMPLES = ['plain-html', 'cdn-library', 'vite-library', 'react-three-fiber', 'face-tracking', 'react-avatar-table'];
 
 test('the demo has an SVG favicon from the brand mark, copied to the site root', () => {
   const favicon = read('favicon.svg');

@@ -156,7 +156,7 @@ Les fichiers FBX sources de ces clips pèsent 133.8 MB : les fichiers glTF sont 
 
 ## Démarrage rapide
 
-Des exemples exécutables à copier se trouvent dans [`examples/`](examples/) : un simple fichier HTML sans étape de build, le chargeur avec Vite (une foule avec deux niveaux de détail), React Three Fiber, le suivi du visage avec MediaPipe, et un tableau des avatars construit avec FrontFamily à côté d’une visionneuse three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)). Vous pouvez aussi [les essayer en direct sur le site de démo](https://ch-bas.github.io/rocketbox-threejs/#examples).
+Des exemples exécutables à copier se trouvent dans [`examples/`](examples/) : un simple fichier HTML sans étape de build, le chargeur depuis un CDN via une import map (lui aussi sans étape de build), le chargeur avec Vite (une foule avec deux niveaux de détail), React Three Fiber, le suivi du visage avec MediaPipe, et un tableau des avatars construit avec FrontFamily à côté d’une visionneuse three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)). Vous pouvez aussi [les essayer en direct sur le site de démo](https://ch-bas.github.io/rocketbox-threejs/#examples).
 
 Installez le chargeur depuis npm ; three.js est une dépendance peer. Le paquet est uniquement en ESM (il n’y a pas de version CommonJS) : chargez-le avec `import`, ou avec `require()` sur Node 22.12+ et 20.19+ ; sur les versions plus anciennes, utilisez `await import('rocketbox-threejs')` :
 
@@ -450,7 +450,7 @@ pipeline/   téléchargement (download.mjs), conversion Blender (convert.py),
             convert-anim.py, build-anims.mjs)
 src/        le chargeur rocketbox-threejs : lib/ (sources), test/ (Vitest)
 demo/       une page Vite pour parcourir les avatars convertis
-examples/   exemples exécutables : HTML simple, Vite, React Three Fiber, suivi du visage, tableau des avatars
+examples/   exemples exécutables : HTML simple, chargeur depuis un CDN, Vite, React Three Fiber, suivi du visage, tableau des avatars
 docs/       rapports de phase, le catalogue upstream, la référence de l'API
 cache/      sources téléchargées (non versionnées)
 out/        sortie du build : fichiers .glb, thumbs/, animations/, raw/, report.json,
