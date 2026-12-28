@@ -12,6 +12,11 @@
 // - the viewer cannot start (no WebGL): its own message, and Try again starts
 //   it without loading the script a second time.
 //
+// And at the phone size, with the viewer open:
+//
+// - the clips cannot load: the message is back after Next and Back onto the
+//   avatar on screen, and an avatar whose clips loaded shows none.
+//
 //   npm run demo:test:retry                     starts Vite on a free port itself
 //   DEMO_URL=http://localhost:5173/ npm run demo:test:retry
 //   BROWSER=webkit npm run demo:test:retry      chromium (default) or webkit
@@ -66,7 +71,7 @@ async function open(size, failures) {
   });
   await page.goto(process.env.DEMO_URL ?? server.resolvedUrls.local[0]);
   await page.waitForFunction(() => document.body.dataset.app === 'ready');
-  const ids = await page.evaluate(() => [...document.querySelectorAll('#grid a.avatar-card')].slice(0, 3).map((a) => a.dataset.id));
+  const ids = await page.evaluate(() => [...document.querySelectorAll('#grid a.avatar-card')].slice(0, 2).map((a) => a.dataset.id));
   const click = (id) => page.locator(`#grid a.avatar-card[data-id="${id}"]`).click();
   // The error once it shows with `button` (or without one, for null).
   const error = async (button) => {
@@ -220,7 +225,6 @@ async function cannotStart(size) {
   await context.close();
 }
 
-
 async function animationStatusAfterBack(size, animationsFail) {
   const { context, page, ids, click } = await open(size, 0);
   if (animationsFail) {
@@ -237,7 +241,8 @@ async function animationStatusAfterBack(size, animationsFail) {
   let releaseNext;
   const nextRequestStarted = new Promise((resolve) => (releaseNext = resolve));
   await page.route(/\.glb(?:\?.*)?$/, async (route) => {
-    if (route.request().url().includes('/animations/')) return route.continue();
+    // fallback, not continue: the block on the clips above stays in force
+    if (route.request().url().includes('/animations/')) return route.fallback();
     releaseNext();
     await new Promise((resolve) => setTimeout(resolve, 1500));
     try {
@@ -255,12 +260,9 @@ async function animationStatusAfterBack(size, animationsFail) {
     }),
   ]);
   await page.locator('#prev').click();
-  await page.waitForFunction((id) => document.body.dataset.ready === id, ids[1], { timeout: 15_000 });
-  await page.waitForFunction(
-    (failed) => document.getElementById('anim-error').hidden === !failed,
-    animationsFail,
-    { timeout: 5_000 },
-  );
+  // Stepping back to the avatar on screen is done at once: no wait on the
+  // message, so a wrong one prints a FAIL line and not a timeout.
+  await page.waitForFunction((id) => document.body.dataset.ready === id, ids[1], { timeout: 15_000 }).catch(() => {});
   const state = await page.evaluate(() => ({
     messageVisible: !document.getElementById('anim-error').hidden,
     cardVisible: !document.getElementById('anim-card').hidden,
