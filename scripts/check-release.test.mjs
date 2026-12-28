@@ -343,7 +343,7 @@ test('command: --files-only passes a lagging src/package.json and says so', asyn
 
 test('command: it runs when started through a symlinked path', async () => {
   const link = path.join(tmp, 'linked-scripts');
-  symlinkSync(path.dirname(SCRIPT), link, 'dir');
+  symlinkSync(path.dirname(SCRIPT), link, process.platform === 'win32' ? 'junction' : 'dir');
   const res = await new Promise((resolve) => {
     const child = spawn(process.execPath, [path.join(link, 'check-release.mjs'), '--root', fixture(), '--tag', 'v1.2.3', '--registry', registry]);
     let out = '';
