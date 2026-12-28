@@ -569,9 +569,26 @@ try {
     check('orbiting draws while paused', orbit > 0 && !beforeOrbit.equals(await shot()), `${orbit} draw calls`);
 
     // The turn eases out to its end before the loop stops: a later redraw
-    // for another reason finds nothing of it left to play.
-    let settled = Infinity;
-    for (let tries = 0; tries < 20 && settled > 0; tries += 1) settled = await countDraws(400);
+    // for another reason finds nothing of it left to play. Damping works by
+    // the frame, not by the clock: the turn takes about 150 frames to run
+    // out, which a software renderer on a busy machine spreads over ten
+    // seconds and more. So the wait is counted in frames: until more of them
+    // pass without a draw than the viewer lets pass before it stops (30), or
+    // four times what the turn needs.
+    const frames = await page.evaluate(() => new Promise((done) => {
+      let last = window.__drawCalls;
+      let quiet = 0;
+      let count = 0;
+      const frame = () => {
+        count += 1;
+        quiet = window.__drawCalls === last ? quiet + 1 : 0;
+        last = window.__drawCalls;
+        if (quiet >= 45 || count >= 600) done(count);
+        else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }));
+    const settled = await countDraws(400);
     const redraw = () => page.evaluate(async () => {
       document.getElementById('lighting').dispatchEvent(new Event('change'));
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
@@ -582,7 +599,7 @@ try {
     for (let i = 0; i < 10; i += 1) later = await redraw();
     const creep = Math.hypot(...later.map((v, i) => v - rest[i]));
     check('after an orbit the camera comes to rest before the loop stops', settled === 0 && creep < 0.002,
-      `${settled} draw calls in 400 ms at rest, then ${(creep * 1000).toFixed(1)} mm of travel over ten redraws`);
+      `${settled} draw calls in 400 ms after ${frames} frames, then ${(creep * 1000).toFixed(1)} mm of travel over ten redraws`);
 
     // A window moved to a screen of another density while nothing is drawn.
     const size = () => page.locator('#scene').evaluate((canvas) => ({ width: canvas.width, label: document.getElementById('picture-size').options[0].textContent }));
