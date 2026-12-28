@@ -71,11 +71,11 @@ Each example installs into its own `node_modules/`; neither those nor `dist/` ar
 
 Pinned in each example:
 
-- three.js 0.187.0 (CDN import maps and `package.json`)
+- three.js 0.188.0 (CDN import maps and `package.json`)
 - `rocketbox-threejs` 0.3.0 (`package.json` of the Vite examples, and the import map of `cdn-library`); `node scripts/check-release.mjs` checks that they agree
-- Vite 8.4.4
-- React 19.3.1, React DOM 19.3.1, React Three Fiber 9.8.2, `@vitejs/plugin-react` 6.3.1
-- TypeScript 7.0.2 (`react-avatar-table` only)
+- Vite 8.4.5
+- React 19.3.1, React DOM 19.3.1, React Three Fiber 9.8.2, `@vitejs/plugin-react` 6.4.0
+- TypeScript 7.1.2 (`react-avatar-table` only)
 - `@mediapipe/tasks-vision` 1.4.0 (jsDelivr), with the `float16/1` Face Landmarker model
 
 ## How they were checked
