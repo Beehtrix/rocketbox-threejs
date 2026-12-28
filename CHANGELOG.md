@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-28
+
+Fixes and documentation after 0.3.0, nearly all from outside contributors, and one new example: the loader from a CDN in a single HTML file. The demo's Copy link keeps the Loop switch and the picked expression, a failed animation load keeps its message, and `fetch-avatars` explains a wrong `--base`. The library's API is unchanged.
+
 ### Added
 
 - New example `examples/cdn-library/`: one HTML file that loads `rocketbox-threejs` and three.js from one jsDelivr import map, with no install and no build step, plays `idle` and waves on a button. It is live on the demo site's Examples page. Thanks to [@DYNOSuprovo](https://github.com/DYNOSuprovo) ([#322](https://github.com/ch-bas/rocketbox-threejs/pull/322), [#100](https://github.com/ch-bas/rocketbox-threejs/issues/100)).
@@ -16,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Docs: the wiki pages "Getting started" and "Rig and animation" and the npm README describe `play(clip, { then })`, `pause()`, `resume()` and `paused`. Thanks to [@NeonKern3l](https://github.com/NeonKern3l) ([#356](https://github.com/ch-bas/rocketbox-threejs/pull/356), [#349](https://github.com/ch-bas/rocketbox-threejs/issues/349)).
 - Wiki: Home and Getting started link to the live demo. Thanks to [@TEJAS-KATKAR](https://github.com/TEJAS-KATKAR) ([#352](https://github.com/ch-bas/rocketbox-threejs/pull/352), [#39](https://github.com/ch-bas/rocketbox-threejs/issues/39)).
 - The linked-folder tests in `scripts/` and `pipeline/` make directory junctions on Windows, so they run without symlink privileges. Thanks to [@guobingke](https://github.com/guobingke) ([#362](https://github.com/ch-bas/rocketbox-threejs/pull/362), [#267](https://github.com/ch-bas/rocketbox-threejs/issues/267)).
+- The examples and the repository's own tools use three.js 0.188.0, and the plain examples load it from jsDelivr through their import maps. The loader still supports three r160 and later.
+- The examples build with Vite 8.4.5, `@vitejs/plugin-react` 6.4.0 and TypeScript 7.1.2.
 - `scripts/check-release.mjs` also checks the `rocketbox-threejs` version in the examples' import maps: it must be exact, published, and the same as the `package.json` pins ([#100](https://github.com/ch-bas/rocketbox-threejs/issues/100)).
 
 ### Fixed
@@ -289,7 +295,8 @@ The first release: all 115 Microsoft Rocketbox avatars as optimised glTF, in fou
 - Demo: URL parameters (`anim`, `inplace`, `animTime`, `view`) apply to the avatar they open, not to every later one; `inplace` takes 0, false, off or no; a finished play-once clip replays on a second click.
 - Samples fall back to the child's gender for the clip set.
 
-[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.5...v0.2.0
