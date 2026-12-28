@@ -114,13 +114,24 @@ test('the Pages workflow builds every Vite example in source mode', () => {
   assert.match(loop[0], /npx vite build [^\n]*--mode source/);
 });
 
+// The examples without a build step, and the file of each that holds AVATAR_BASE.
+const PLAIN_EXAMPLES = ['plain-html', 'cdn-library', 'face-tracking'];
+const PLAIN_SOURCES = ['plain-html/index.html', 'cdn-library/index.html', 'face-tracking/main.js'];
+
 test('Pages copies start at the site root; local copies and explicit overrides are unchanged', () => {
   const workflow = read('..', '.github', 'workflows', 'pages.yml');
   assert.match(workflow, /paths:\n(?:[ \t]+- [^\n]+\n)*[ \t]+- 'scripts\/stage-plain-examples\.mjs'/);
   assert.match(workflow, /node scripts\/stage-plain-examples\.mjs dist/);
+  // The workflow copies the folders the script then edits: one list in each, kept the same.
+  const copied = workflow.match(/for name in ([a-z -]+); do\n\s+mkdir -p "dist\/examples\/\$name"\n\s+cp -R "examples\/\$name\/\." "dist\/examples\/\$name\/"/);
+  assert.ok(copied, 'the loop that copies the plain examples was not found');
+  assert.deepEqual(copied[1].split(' ').sort(), [...PLAIN_EXAMPLES].sort());
+  // Every example is either copied there or built by Vite: a folder in neither loop is not on the site.
+  const folders = readdirSync(here, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  assert.deepEqual(folders.sort(), [...PLAIN_EXAMPLES, ...VITE_EXAMPLES].sort());
   const root = mkdtempSync(join(tmpdir(), 'rocketbox-pages-'));
   try {
-    for (const name of ['plain-html', 'face-tracking']) {
+    for (const name of PLAIN_EXAMPLES) {
       cpSync(join(here, name), join(root, 'dist', 'examples', name), { recursive: true });
     }
     stagePlainExamples(join(root, 'dist'));
@@ -130,7 +141,7 @@ test('Pages copies start at the site root; local copies and explicit overrides a
       assert.ok(declaration, `no AVATAR_BASE declaration in ${file}`);
       return runInNewContext(declaration[1], { URLSearchParams, location: { search } });
     };
-    for (const example of ['plain-html/index.html', 'face-tracking/main.js']) {
+    for (const example of PLAIN_SOURCES) {
       const deployed = `dist/examples/${example}`;
       assert.equal(base(join(root, deployed), ''), '../../', example);
       assert.equal(base(join(here, example), ''), './avatars/', example);
@@ -144,13 +155,13 @@ test('Pages copies start at the site root; local copies and explicit overrides a
 test('the staging CLI runs from a symlinked checkout path', () => {
   const root = mkdtempSync(join(tmpdir(), 'rocketbox-pages-'));
   try {
-    for (const name of ['plain-html', 'face-tracking']) {
+    for (const name of PLAIN_EXAMPLES) {
       cpSync(join(here, name), join(root, 'dist', 'examples', name), { recursive: true });
     }
     const checkout = join(root, 'checkout');
     symlinkSync(join(here, '..'), checkout, 'junction');
     execFileSync(process.execPath, [join(checkout, 'scripts', 'stage-plain-examples.mjs'), join(root, 'dist')]);
-    for (const example of ['plain-html/index.html', 'face-tracking/main.js']) {
+    for (const example of PLAIN_SOURCES) {
       assert.match(readFileSync(join(root, 'dist', 'examples', example), 'utf8'), /\?\? '\.\.\/\.\.\/';/);
     }
   } finally {
@@ -161,7 +172,7 @@ test('the staging CLI runs from a symlinked checkout path', () => {
 test('staging rejects a missing or duplicate default before writing either file', () => {
   const root = mkdtempSync(join(tmpdir(), 'rocketbox-pages-'));
   try {
-    for (const name of ['plain-html', 'face-tracking']) {
+    for (const name of PLAIN_EXAMPLES) {
       cpSync(join(here, name), join(root, 'examples', name), { recursive: true });
     }
     const plain = join(root, 'examples', 'plain-html', 'index.html');
@@ -306,7 +317,7 @@ test('face-tracking: both privacy notes name every host the camera start contact
 
 test('the plain examples join ?base= URLs like joinAssetUrl: query wins over the file name', () => {
   // Regression for #241: building the URL by hand put a ?v=2 query between the folder and the file.
-  for (const example of ['plain-html/index.html', 'face-tracking/main.js']) {
+  for (const example of PLAIN_SOURCES) {
     const source = read(...example.split('/'));
     const fn = source.match(/function joinAssetUrl\([\s\S]*?\n\s*}/);
     assert.ok(fn, `no joinAssetUrl helper in ${example}`);
@@ -437,7 +448,7 @@ test('vite-library: the crowd status is written only when its text changes', () 
 test('the plain examples say so when three.js cannot be fetched', () => {
   // Regression for #284: a module script whose imports fail never runs, so its
   // catch is not reached and the page said "Loading…" for ever.
-  for (const example of ['plain-html', 'face-tracking']) {
+  for (const example of PLAIN_EXAMPLES) {
     const html = read(example, 'index.html');
     const classic = html.match(/<script>([\s\S]*?)<\/script\s*>/i);
     assert.ok(classic, `${example}: no classic script`);
@@ -461,7 +472,9 @@ test('the plain examples say so when three.js cannot be fetched', () => {
     listener({ target: { tagName: 'LINK', type: 'module' } });
     assert.equal(status.textContent, 'Loading…', `${example}: a script that is not the module script wrote the line`);
     listener({ target: { tagName: 'SCRIPT', type: 'module' } });
-    assert.match(status.textContent, /^Could not load three\.js from the CDN/, example);
+    // The line names what the import map loads from the CDN.
+    const libraries = example === 'cdn-library' ? /^Could not load three\.js or rocketbox-threejs from the CDN\./ : /^Could not load three\.js from the CDN/;
+    assert.match(status.textContent, libraries, example);
   }
   // The face tracking module script is a file of the page that imports two
   // more, and a 404 on any of them fires the same event: the line owns up to it.
@@ -469,10 +482,69 @@ test('the plain examples say so when three.js cannot be fetched', () => {
   assert.match(read('face-tracking', 'index.html'), /Could not load three\.js from the CDN \(or one of this page\\'s own scripts\)\./);
 });
 
+test('cdn-library: one import map with exact versions, one copy of three, the release the other examples pin', () => {
+  const html = read('cdn-library', 'index.html');
+  const maps = [...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)];
+  assert.equal(maps.length, 1, 'one import map');
+  const { imports } = JSON.parse(maps[0][1]);
+  assert.deepEqual(Object.keys(imports).sort(), ['rocketbox-threejs', 'three', 'three/addons/']);
+  // three is the copy the other plain example loads, and the addons are of the same version.
+  const plain = JSON.parse(read('plain-html', 'index.html').match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  assert.equal(imports.three, plain.three);
+  assert.equal(imports['three/addons/'], plain['three/addons/']);
+  // The loader at the version the Vite examples take from npm. It is not the +esm
+  // bundle, which brings its own three: the bare "three" in dist/ goes through this map.
+  const pin = JSON.parse(read('vite-library', 'package.json')).dependencies['rocketbox-threejs'];
+  assert.match(pin, /^\d+\.\d+\.\d+$/);
+  assert.equal(imports['rocketbox-threejs'], `https://cdn.jsdelivr.net/npm/rocketbox-threejs@${pin}/dist/index.js`);
+  assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), /\+esm/);
+  // The import map comes before the module script, or the browser ignores it.
+  assert.ok(maps[0].index < html.indexOf('<script type="module"'));
+  // The README and the versions list name the same two versions.
+  const three = imports.three.match(/three@([\d.]+)\//)[1];
+  const readme = read('cdn-library', 'README.md');
+  assert.ok(readme.includes(`three.js (pinned to ${three})`), 'the README names another three.js');
+  assert.ok(readme.includes(`loader (pinned to ${pin})`), 'the README names another rocketbox-threejs');
+  assert.ok(read('README.md').includes(`- \`rocketbox-threejs\` ${pin} (`), 'examples/README.md names another rocketbox-threejs');
+});
+
+test('cdn-library: the README names the files the page asks for, and the fetch list has them', async () => {
+  const { EXAMPLES } = await import('./fetch-avatars.mjs');
+  const html = read('cdn-library', 'index.html');
+  const readme = read('cdn-library', 'README.md');
+  // What the page asks for, from its own constants: <AVATAR>.<LEVEL>.glb and the clip set under animations/.
+  const avatar = html.match(/const AVATAR = '([^']+)';/)[1];
+  const level = html.match(/const LEVEL = '([^']+)';/)[1];
+  assert.match(html, /loadAvatar\(\{ id: AVATAR, baseUrl: AVATAR_BASE, lod: LEVEL \}\)/);
+  assert.match(html, /clipSetUrl\(clipSkeletonFor\(avatar\) \?\? 'female', joinAssetUrl\(AVATAR_BASE, 'animations\/'\)\)/);
+  const skeleton = avatar.startsWith('Male_') ? 'male' : 'female';
+  const files = [`${avatar}.${level}.glb`, `animations/rocketbox-anims-${skeleton}.glb`];
+  assert.deepEqual(EXAMPLES['cdn-library'], { dir: 'examples/cdn-library/avatars', files });
+  for (const file of files) assert.ok(readme.includes(`  avatars/${file}\n`), `the README does not list avatars/${file}`);
+  // No other .glb name: the README once named two files that do not exist.
+  assert.deepEqual([...readme.matchAll(/[\w/.-]+\.glb\b/g)].map((m) => m[0]).filter((name) => name !== '.glb').sort(), files.map((file) => `avatars/${file}`).sort());
+  // The same parts as the other plain example's README, in the same order.
+  const headings = (text) => [...text.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(headings(readme), headings(read('plain-html', 'README.md')));
+  assert.match(read('fetch-avatars.mjs'), /^ {2}cdn-library {2,}\S.* into examples\/cdn-library\/avatars\/$/m);
+  assert.match(read('fetch-avatars.mjs'), /^\/\/ {3}node examples\/fetch-avatars\.mjs cdn-library$/m);
+});
+
+test('cdn-library: the wave goes back to idle, and the page says idle, as the README does', () => {
+  const html = read('cdn-library', 'index.html');
+  // 0.3.0: `then` names the next clip, so the avatar does not hold the last frame of the wave.
+  assert.match(html, /animator\.play\(wave, idle \? \{ then: idle \} : \{ loop: false \}\)/);
+  assert.match(html, /const idle = clips\.clipFor\('idle', avatar\);\n\s+if \(idle\) animator\.play\(idle, \{ loop: true \}\);/);
+  assert.doesNotMatch(html, /playing wave/);
+  assert.match(read('cdn-library', 'README.md'), /`animator\.play\(wave, \{ then: idle \}\)`/);
+  // No em dash in what the page shows.
+  assert.doesNotMatch(html, /\u2014/);
+});
+
 test('the plain examples announce their status line', () => {
   // Regression for #285: #status had no role, so a screen reader said nothing
   // when the line changed. #shapes changes every frame and must stay silent.
-  for (const example of ['plain-html', 'face-tracking', 'vite-library']) {
+  for (const example of [...PLAIN_EXAMPLES, 'vite-library']) {
     const tag = read(example, 'index.html').match(/<div id="status"[^>]*>/);
     assert.ok(tag, `${example}: #status was not found`);
     assert.match(tag[0], /\srole="status"/, `${example}: #status has no role="status"`);
@@ -544,6 +616,7 @@ test('fetch-avatars: each example lists the files its code names, and its README
   };
   const names = (example) => filesFor(example, index).map((file) => file.file);
   assert.deepEqual(names('plain-html'), ['Female_Adult_01.mid.glb']);
+  assert.deepEqual(names('cdn-library'), ['Female_Adult_01.mid.glb', 'animations/rocketbox-anims-female.glb']);
   assert.deepEqual(names('face-tracking'), ['Male_Adult_01.mid.glb']);
   assert.deepEqual(names('vite-library'), ['Male_Adult_01.mid.glb', 'Male_Adult_01.low.glb', 'animations/rocketbox-anims-male.glb']);
   assert.deepEqual(names('react-three-fiber'), ['Female_Adult_01.mid.glb', 'Male_Adult_01.mid.glb']);
@@ -553,7 +626,7 @@ test('fetch-avatars: each example lists the files its code names, and its README
     assert.doesNotMatch(read(example, 'README.md'), /cp \.\.\/\.\.\/out\//, `${example}: README still tells newcomers to copy from out/`);
   }
   assert.match(read('README.md'), /node examples\/fetch-avatars\.mjs/);
-  for (const file of ['plain-html/index.html', 'face-tracking/main.js', 'vite-library/main.js']) {
+  for (const file of [...PLAIN_SOURCES, 'vite-library/main.js']) {
     assert.match(read(...file.split('/')), /Could not load[^\n]*\?base=https:\/\/ch-bas\.github\.io\/rocketbox-threejs\//, `${file}: the error line does not name ?base=`);
   }
 });

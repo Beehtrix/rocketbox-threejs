@@ -40,14 +40,14 @@
       }
       #panel button:hover { background: #38404d; }
     </style>
-    <!-- Load three.js and rocketbox-threejs from one import map so there is a single copy of three. -->
-    <!-- Do not use the +esm bundle: it imports its own separate copy of three. -->
+    <!-- three.js and rocketbox-threejs from a CDN, in one import map, so the page has one copy of three. -->
+    <!-- Not the +esm bundle of rocketbox-threejs: it brings a second copy of three. -->
     <script type="importmap">
       {
         "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
-          "rocketbox-threejs": "https://cdn.jsdelivr.net/npm/rocketbox-threejs@0.2.1/dist/index.js"
+          "rocketbox-threejs": "https://cdn.jsdelivr.net/npm/rocketbox-threejs@0.3.0/dist/index.js"
         }
       }
     </script>
@@ -59,6 +59,19 @@
       <button id="wave" type="button" disabled>Play wave</button>
       <p class="back"><a href="https://ch-bas.github.io/rocketbox-threejs/">rocketbox-threejs demo</a> · <a href="https://github.com/ch-bas/rocketbox-threejs/tree/main/examples/cdn-library">Source</a></p>
     </main>
+    <!-- A module script that cannot fetch its imports never runs, so say so from outside it. -->
+    <script>
+      addEventListener(
+        'error',
+        (event) => {
+          // Only the page's module script: a failed image or style sheet is not the libraries.
+          if (event.target?.tagName !== 'SCRIPT' || event.target.type !== 'module') return;
+          document.getElementById('status').textContent =
+            'Could not load three.js or rocketbox-threejs from the CDN. Check your connection or blocker, then reload.';
+        },
+        true,
+      );
+    </script>
     <script type="module">
       import * as THREE from 'three';
       import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -73,13 +86,23 @@
 
       // Where the .glb files are served from. Override with ?base=<url>, for
       // example ?base=https://ch-bas.github.io/rocketbox-threejs/.
-      const rawBase = new URLSearchParams(location.search).get('base') ?? './avatars/';
-      const AVATAR_BASE = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
-      const AVATAR = 'Female_Adult_01';
-      const LEVEL = 'mid';
+      const AVATAR_BASE = new URLSearchParams(location.search).get('base') ?? './avatars/';
 
-      const status = document.querySelector('#status');
-      const waveBtn = document.querySelector('#wave');
+      // Same rule as joinAssetUrl in src/lib/asset-url.ts, which the loader applies to the
+      // avatar file: add the slash to the path and put a ?query/#hash suffix back after the
+      // name. Used here for the animations/ folder under the base.
+      function joinAssetUrl(base, file) {
+        const suffix = base.search(/[?#]/);
+        const path = suffix < 0 ? base : base.slice(0, suffix);
+        const separator = path === '' || path.endsWith('/') ? '' : '/';
+        return path + separator + file + base.slice(path.length);
+      }
+
+      const AVATAR = 'Female_Adult_01';
+      const LEVEL = 'mid'; // mid, low, high or full
+
+      const status = document.getElementById('status');
+      const waveButton = document.getElementById('wave');
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -102,7 +125,6 @@
       controls.target.set(0, 1.0, 0);
       controls.update();
 
-      const clock = new THREE.Clock();
       let animator = null;
 
       addEventListener('resize', () => {
@@ -111,37 +133,38 @@
         renderer.setSize(innerWidth, innerHeight);
       });
 
-      function animate() {
-        requestAnimationFrame(animate);
-        animator?.update(clock.getDelta());
+      let last = 0;
+      renderer.setAnimationLoop((time) => {
+        // Seconds since the last frame; a tab that was in the background does not jump ahead.
+        const delta = Math.min((time - last) / 1000, 0.1);
+        last = time;
+        animator?.update(delta);
         renderer.render(scene, camera);
-      }
-      animate();
+      });
 
       try {
         const avatar = await loadAvatar({ id: AVATAR, baseUrl: AVATAR_BASE, lod: LEVEL });
         scene.add(avatar.scene);
 
-        const clips = await loadClipSet(
-          clipSetUrl(clipSkeletonFor(avatar) ?? 'female', `${AVATAR_BASE}animations/`)
-        );
+        // The clip sets are in animations/ under the base, one per skeleton.
+        const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? 'female', joinAssetUrl(AVATAR_BASE, 'animations/')));
         animator = new AvatarAnimator(avatar);
 
-        const idleClip = clips.clipFor('idle', avatar);
-        if (idleClip) animator.play(idleClip, { loop: true });
+        const idle = clips.clipFor('idle', avatar);
+        if (idle) animator.play(idle, { loop: true });
 
-        const waveClip = clips.clipFor('wave', avatar);
-        if (waveClip) {
-          waveBtn.disabled = false;
-          waveBtn.addEventListener('click', () => {
-            animator.play(waveClip, { loop: false });
-            status.textContent = `${AVATAR} — playing wave`;
-          });
+        const wave = clips.clipFor('wave', avatar);
+        if (wave) {
+          waveButton.disabled = false;
+          // One wave, then back to idle: `then` names the clip to play next.
+          waveButton.addEventListener('click', () => animator.play(wave, idle ? { then: idle } : { loop: false }));
         }
-        status.textContent = `${AVATAR} (${LEVEL}) loaded`;
-      } catch (err) {
-        status.textContent = `Could not load avatar: ${err.message}`;
-        console.error(err);
+        status.textContent = `${AVATAR} (${LEVEL}), idle`;
+        document.body.dataset.ready = 'true';
+      } catch (error) {
+        // The loader's message ends its own sentence.
+        status.textContent = `Could not load ${AVATAR}: ${String(error.message ?? error).replace(/\.$/, '')}. Add ?base=https://ch-bas.github.io/rocketbox-threejs/ to the page URL, or run node examples/fetch-avatars.mjs cdn-library.`;
+        throw error;
       }
     </script>
   </body>

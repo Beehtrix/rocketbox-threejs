@@ -184,7 +184,7 @@ jobs:
 
       # The examples, live under examples/<name>/. They load the site's own
       # files: the .glb files, thumbs/ and animations/ at the site root. The
-      # two plain HTML examples get a site-root default only in the Pages
+      # three plain HTML examples get a site-root default only in the Pages
       # copies; the Vite ones are built with VITE_AVATAR_BASE.
       # Their package.json names the published rocketbox-threejs; --mode source
       # (their vite.config.js) builds them on this commit's src/lib/ instead.
@@ -192,7 +192,7 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
-          for name in plain-html face-tracking; do
+          for name in plain-html cdn-library face-tracking; do
             mkdir -p "dist/examples/$name"
             cp -R "examples/$name/." "dist/examples/$name/"
           done

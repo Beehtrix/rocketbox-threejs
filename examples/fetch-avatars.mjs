@@ -5,6 +5,7 @@
 // the site's is left as it is, and the command says so.
 //
 //   node examples/fetch-avatars.mjs plain-html
+//   node examples/fetch-avatars.mjs cdn-library
 //   node examples/fetch-avatars.mjs face-tracking
 //   node examples/fetch-avatars.mjs vite-library
 //   node examples/fetch-avatars.mjs react-three-fiber
@@ -32,6 +33,7 @@ Usage: node examples/fetch-avatars.mjs <example> [--base <url>]
 
 Examples:
   plain-html           Female_Adult_01.mid.glb into examples/plain-html/avatars/
+  cdn-library          Female_Adult_01 mid and the female clip set into examples/cdn-library/avatars/
   face-tracking        Male_Adult_01.mid.glb into examples/face-tracking/avatars/
   vite-library         Male_Adult_01 mid and low, and the male clip set, into examples/vite-library/public/avatars/
   react-three-fiber    Female_Adult_01 and Male_Adult_01 mid into examples/react-three-fiber/public/avatars/
@@ -46,6 +48,10 @@ Options:
 // go in, relative to the repository root.
 export const EXAMPLES = {
   'plain-html': { dir: 'examples/plain-html/avatars', files: ['Female_Adult_01.mid.glb'] },
+  'cdn-library': {
+    dir: 'examples/cdn-library/avatars',
+    files: ['Female_Adult_01.mid.glb', 'animations/rocketbox-anims-female.glb'],
+  },
   'face-tracking': { dir: 'examples/face-tracking/avatars', files: ['Male_Adult_01.mid.glb'] },
   'vite-library': {
     dir: 'examples/vite-library/public/avatars',

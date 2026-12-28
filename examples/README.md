@@ -5,7 +5,7 @@ Small, self-contained examples to copy from. Each folder runs on its own and has
 | Example | Shows | Build step |
 | --- | --- | --- |
 | [`plain-html/`](plain-html/) | One HTML file: three.js from a CDN, `GLTFLoader` + `MeshoptDecoder`, face shapes moved by sliders | none |
-| [`cdn-library/`](cdn-library/) | One HTML file: `rocketbox-threejs` and three.js from one CDN import map (`loadAvatar`, `loadClipSet`, `AvatarAnimator`), `idle` then `wave` button | none |
+| [`cdn-library/`](cdn-library/) | One HTML file: three.js and the `rocketbox-threejs` loader from one CDN import map (`loadAvatar`, `loadClipSet`, `AvatarAnimator`), `idle` playing and a button that waves once | none |
 | [`vite-library/`](vite-library/) | The `rocketbox-threejs` loader: `loadAvatar`, `setMorph`, `AvatarAnimator`, `avatarLod` with two levels, a crowd of 20 from `clone()`, `dispose()`; `?renderer=webgpu` draws it with three's `WebGPURenderer` | Vite |
 | [`react-three-fiber/`](react-three-fiber/) | React Three Fiber: load once, clone per instance, face shapes from React state, clean disposal under StrictMode | Vite |
 | [`face-tracking/`](face-tracking/) | MediaPipe Face Landmarker blendshapes mapped to the avatar's `AK_…` shapes, from a webcam or a fake input | none |
@@ -13,6 +13,7 @@ Small, self-contained examples to copy from. Each folder runs on its own and has
 
 <p>
   <img src="plain-html/screenshot.jpg" alt="plain-html" width="240">
+  <img src="cdn-library/screenshot.jpg" alt="cdn-library" width="240">
   <img src="vite-library/screenshot.jpg" alt="vite-library" width="240">
   <img src="react-three-fiber/screenshot.jpg" alt="react-three-fiber" width="240">
   <img src="face-tracking/screenshot.jpg" alt="face-tracking" width="240">
@@ -23,7 +24,7 @@ Small, self-contained examples to copy from. Each folder runs on its own and has
 
 The `.glb` files are not in git. Every example loads them from a base URL that defaults to a local `./avatars/` folder:
 
-- `plain-html/avatars/` and `face-tracking/avatars/`, next to `index.html`;
+- `plain-html/avatars/`, `cdn-library/avatars/` and `face-tracking/avatars/`, next to `index.html`;
 - `vite-library/public/avatars/` and `react-three-fiber/public/avatars/` (Vite serves `public/` at the root);
 - `react-avatar-table/` reads the repository's `out/` folder as `./avatars/`.
 
@@ -33,14 +34,14 @@ To skip the download, add `?base=https://ch-bas.github.io/rocketbox-threejs/` to
 
 ## Running them
 
-The two HTML examples need any static server, because module scripts do not load from `file://`:
+The three HTML examples need any static server, because module scripts do not load from `file://`:
 
 ```bash
-cd examples/plain-html      # or examples/face-tracking
+cd examples/plain-html      # or examples/cdn-library, examples/face-tracking
 npx serve .
 ```
 
-The Vite examples take `rocketbox-threejs` from npm, at the version pinned in their `package.json`, so they run from a fresh clone with nothing built at the repository root:
+`cdn-library` takes `rocketbox-threejs` from jsDelivr, at the version in its import map. The Vite examples take it from npm, at the version pinned in their `package.json`, so they run from a fresh clone with nothing built at the repository root:
 
 ```bash
 cd examples/vite-library            # or examples/react-three-fiber, examples/react-avatar-table
@@ -71,6 +72,7 @@ Each example installs into its own `node_modules/`; neither those nor `dist/` ar
 Pinned in each example:
 
 - three.js 0.187.0 (CDN import maps and `package.json`)
+- `rocketbox-threejs` 0.3.0 (`package.json` of the Vite examples, and the import map of `cdn-library`); `node scripts/check-release.mjs` checks that they agree
 - Vite 8.4.4
 - React 19.3.1, React DOM 19.3.1, React Three Fiber 9.8.2, `@vitejs/plugin-react` 6.3.1
 - TypeScript 7.0.2 (`react-avatar-table` only)
