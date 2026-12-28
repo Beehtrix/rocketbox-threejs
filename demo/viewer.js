@@ -631,9 +631,6 @@ export function createViewer({ avatars, navigate, viewerHref }) {
       $('lighting').value = lighting;
       setLighting(lighting);
     }
-    // the picker only: the face takes the expression once the avatar is in
-    const expression = params.get('expression');
-    if (Object.hasOwn(EXPRESSIONS, expression)) $('expression').value = expression;
     document.body.dataset.ready = '';
     $('error').hidden = true;
     setLoading(0);
@@ -726,6 +723,10 @@ export function createViewer({ avatars, navigate, viewerHref }) {
     buildSliders();
     applyWeights();
     face = new FaceExpression(avatar);
+    // this load's URL: a named expression, now that its avatar is the one on
+    // screen (a load that is dropped must leave the menu as it was)
+    const asked = loadParams.get('expression');
+    if (asked !== 'neutral' && Object.hasOwn(EXPRESSIONS, asked)) $('expression').value = asked;
     const picked = $('expression').value;
     if (picked !== 'neutral' && picked !== 'custom') setExpression(picked, 0);
     if (talking) setTalking(true);

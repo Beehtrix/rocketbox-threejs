@@ -976,12 +976,53 @@ try {
       await page.route('**/*.glb', hold);
       cancelling = true;
       try {
+        // listening before the click: the request may leave before the click returns
+        const asked = page.waitForRequest('**/*.glb', { timeout: TIMEOUT });
         await page.locator('#next').click();
-        await page.waitForRequest('**/*.glb', { timeout: TIMEOUT });
+        await asked;
         const during = await page.locator('#copy-link').isDisabled();
         await page.locator('#prev').click();
         await page.waitForFunction((n) => document.body.dataset.ready === n, id, { timeout: TIMEOUT });
         check('stepping back to the avatar on screen enables Copy link again', during && await page.locator('#copy-link').isEnabled(), `disabled while loading: ${during}`);
+      } finally {
+        release();
+        await page.unroute('**/*.glb', hold);
+        await page.waitForTimeout(250);
+        cancelling = false;
+      }
+    }
+
+    // The same through the history, to a link that names an expression: the
+    // load is dropped, so the menu and Copy link keep the face on screen.
+    if (cards.length > 1) {
+      await page.selectOption('#expression', 'surprised');
+      let release;
+      const held = new Promise((resolve) => { release = resolve; });
+      const hold = async (route) => {
+        await held;
+        await route.continue().catch(() => {});
+      };
+      await page.route('**/*.glb', hold);
+      cancelling = true;
+      try {
+        const asked = page.waitForRequest('**/*.glb', { timeout: TIMEOUT });
+        await page.evaluate((href) => {
+          window.history.pushState(null, '', href);
+          window.dispatchEvent(new window.PopStateEvent('popstate'));
+        }, `?avatar=${cards[1]}&expression=happy`);
+        await asked;
+        await page.goBack();
+        await page.waitForFunction((n) => document.body.dataset.ready === n, id, { timeout: TIMEOUT });
+        const menu = await page.inputValue('#expression');
+        // the link itself, without the clipboard
+        const copied = await page.evaluate(() => {
+          let url = '';
+          Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: { writeText: (text) => { url = text; } } });
+          document.getElementById('copy-link').click();
+          return new URL(url).searchParams.get('expression');
+        });
+        check('a dropped load of a link with an expression leaves the menu and Copy link on the face on screen',
+          menu === 'surprised' && copied === 'surprised', JSON.stringify({ menu, copied }));
       } finally {
         release();
         await page.unroute('**/*.glb', hold);
