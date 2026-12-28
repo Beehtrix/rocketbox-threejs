@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - The nine translated READMEs say under Privacy, as the English one does, that the demo footer's Don't count me switch sets GoatCounter's `skipgc` flag, so the browser sends no counting requests.
+- `fetch-avatars`: an invalid `--base` names the value and explains that the folder holding `index.json` needs an HTTP or HTTPS URL.
 
 ## [0.3.0] - 2026-12-24
 
