@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The nine translated READMEs say under Privacy, as the English one does, that the demo footer's Don't count me switch sets GoatCounter's `skipgc` flag, so the browser sends no counting requests.
 - `fetch-avatars`: an invalid `--base` names the value and explains that the folder holding `index.json` needs an HTTP or HTTPS URL.
 - Demo: the animation-load error message returns when stepping back to an avatar whose clips failed to load, and stays hidden when its animations loaded ([#346](https://github.com/ch-bas/rocketbox-threejs/issues/346)).
+- Demo: Copy link keeps the Loop switch when it differs from the clip's default (`loop=true` or `loop=false`) and the expression picked in the Expression menu (`expression=happy`), so the opened link plays the clip the same way and its menu no longer says Neutral on a smiling face.
 
 ## [0.3.0] - 2026-12-24
 
