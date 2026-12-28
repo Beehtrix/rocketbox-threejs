@@ -177,6 +177,17 @@ describe('loadAvatar', () => {
     expect(avatar.skinnedMeshes.every((m) => m.castShadow)).toBe(true);
   });
 
+  it('sets and clears receiveShadow on every mesh', async () => {
+    const { GLTFLoader: Loader } = await import('three/addons/loaders/GLTFLoader.js');
+    const gltf = await new Loader().parseAsync(buildFixtureGlb(), '');
+    const receiving = avatarFromGltf(gltf, { receiveShadow: true });
+    expect(receiving.skinnedMeshes).toHaveLength(2);
+    expect(receiving.skinnedMeshes.every((mesh) => mesh.receiveShadow)).toBe(true);
+
+    const notReceiving = avatarFromGltf(gltf, { receiveShadow: false });
+    expect(notReceiving.skinnedMeshes.every((mesh) => !mesh.receiveShadow)).toBe(true);
+  });
+
   it('rejects an unknown level before loading', async () => {
     const loadAsync = vi.fn();
     const loader = { loadAsync } as unknown as GLTFLoader;
@@ -451,6 +462,23 @@ describe('hair option', () => {
     avatarFromGltf(none.gltf, { hair: false });
     expect((none.head.material as Material).alphaTest).toBe(0);
     expect(none.head.renderOrder).toBe(0);
+  });
+
+  it('marks a blended material for update when a nonzero alphaTest changes', async () => {
+    const { gltf, head, body } = await withBlendedHead();
+    const hair = head.material as Material;
+    hair.alphaTest = 0.1;
+    const version = hair.version;
+    const bodyVersion = (body.material as Material).version;
+
+    avatarFromGltf(gltf, { hair: { alphaTest: 0.5 } });
+    expect(hair.alphaTest).toBe(0.5);
+    expect(hair.version).toBeGreaterThan(version);
+    expect((body.material as Material).version).toBe(bodyVersion);
+
+    const updated = hair.version;
+    avatarFromGltf(gltf, { hair: { alphaTest: 0.5 } });
+    expect(hair.version).toBe(updated);
   });
 
   it('ignores undefined hair option values', async () => {
