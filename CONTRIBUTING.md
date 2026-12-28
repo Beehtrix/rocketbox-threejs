@@ -32,6 +32,7 @@ npm run format     # Prettier --write (src/ only)
 npm run typecheck
 npm test           # Vitest, no browser or GPU needed
 npm run test:min   # the same tests on three r160, the lowest supported
+npm run test:coverage   # the tests with coverage of src/lib; CI fails under the floors in src/vitest.config.mjs
 npm run build:lib  # src/dist/
 ```
 

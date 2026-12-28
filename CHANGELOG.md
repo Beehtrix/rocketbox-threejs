@@ -22,6 +22,7 @@ Fixes and documentation after 0.3.0, nearly all from outside contributors, and o
 - The linked-folder tests in `scripts/` and `pipeline/` make directory junctions on Windows, so they run without symlink privileges. Thanks to [@guobingke](https://github.com/guobingke) ([#362](https://github.com/ch-bas/rocketbox-threejs/pull/362), [#267](https://github.com/ch-bas/rocketbox-threejs/issues/267)).
 - The examples and the repository's own tools use three.js 0.188.0, and the plain examples load it from jsDelivr through their import maps. The loader still supports three r160 and later.
 - The examples build with Vite 8.4.5, `@vitejs/plugin-react` 6.4.0 and TypeScript 7.1.2.
+- Tests: every one of the 14 small breakages of the library listed in #59 now fails a test, and CI enforces a coverage floor on `src/lib` (`npm run test:coverage`). Thanks to [@Hiue259](https://github.com/Hiue259) ([#372](https://github.com/ch-bas/rocketbox-threejs/pull/372), [#59](https://github.com/ch-bas/rocketbox-threejs/issues/59)).
 - `scripts/check-release.mjs` also checks the `rocketbox-threejs` version in the examples' import maps: it must be exact, published, and the same as the `package.json` pins ([#100](https://github.com/ch-bas/rocketbox-threejs/issues/100)).
 
 ### Fixed
@@ -111,7 +112,7 @@ New features for the library, the pipeline, the demo and the examples, with many
 
 ### Changed
 
-- When `loadAvatar` fails on a bare name such as `Female_Adult_01`, the error says to pass `{ id: 'Female_Adult_01' }` instead. Thanks to [@robotswr12ll-glitch](https://github.com/robotswr12ll-glitch) ([#251](https://github.com/ch-bas/rocketbox-threejs/pull/251), [#244](https://github.com/ch-bas/rocketbox-threejs/issues/244)).
+- When `loadAvatar` fails on a bare name such as `Female_Adult_01`, the error says to pass `{ id: 'Female_Adult_01' }` instead. Thanks to @robotswr12ll-glitch ([#251](https://github.com/ch-bas/rocketbox-threejs/pull/251), [#244](https://github.com/ch-bas/rocketbox-threejs/issues/244)).
 - `loadClipSet` uses `defaultAvatarLoader()` when no loader is given, as `loadAvatar` does, and takes an `onProgress` option. A loader of your own without a meshopt decoder gets `MeshoptDecoder` set on it (keeping any decoder you set yourself). `clipSetUrl` also takes `{ baseUrl }`, and `hair: { alphaTest: undefined }` keeps the default. Thanks to [@pranaykhodade1922-dot](https://github.com/pranaykhodade1922-dot) ([#236](https://github.com/ch-bas/rocketbox-threejs/pull/236), [#12](https://github.com/ch-bas/rocketbox-threejs/issues/12)).
 - Demo: with reduced motion set, the viewer opens paused on a posed frame and the camera has no damping; once the visitor presses Play, the next avatars keep playing. Thanks to [@pp2561291-oss](https://github.com/pp2561291-oss) ([#108](https://github.com/ch-bas/rocketbox-threejs/pull/108), [#41](https://github.com/ch-bas/rocketbox-threejs/issues/41)).
 - The build pipeline no longer gzips the raw Blender export to measure a size nothing reads, and `full` reuses the textures `mid` encoded at the same 1024 size instead of encoding them again. The output files are unchanged; `out/report.json` entries no longer carry `raw.gzipBytes`. Thanks to [@kanalia7355](https://github.com/kanalia7355) ([#222](https://github.com/ch-bas/rocketbox-threejs/pull/222), [#178](https://github.com/ch-bas/rocketbox-threejs/issues/178)).
