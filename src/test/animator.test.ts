@@ -51,6 +51,30 @@ describe('AvatarAnimator.bind', () => {
     expect(bound.tracks.map((t) => t.name)).toContain('Bip01_Pelvis.position');
   });
 
+  it('keeps position tracks for an explicitly selected root bone', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { rootBone: 'Bip01 Pelvis' });
+    const bound = animator.bind(walkClip());
+    expect(bound.tracks.map((track) => track.name)).toContain('Bip01_Pelvis.position');
+  });
+
+  it('preserves clip metadata when binding tracks', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const clip = walkClip();
+    clip.userData = { category: 'walk', loop: false, rootMotion: 'xy', speed: 1.2, source: 'walk' };
+    const bound = animator.bind(clip);
+    expect(bound.userData).toEqual(clip.userData);
+    expect(bound.userData).not.toBe(clip.userData);
+  });
+
+  it('advances a newly played action at the requested timeScale', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0 });
+    const action = animator.play(walkClip(), { timeScale: 2 });
+    expect(action.timeScale).toBe(2);
+    animator.update(0.25);
+    expect(action.time).toBeCloseTo(0.5);
+    animator.dispose();
+  });
+
   it('in place holds horizontal travel and keeps the vertical bob', async () => {
     const clip = walkClip();
     const animator = new AvatarAnimator(await loadFixture());
