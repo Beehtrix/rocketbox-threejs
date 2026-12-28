@@ -1,6 +1,6 @@
 # Loader from a CDN
 
-One `index.html`, no install and no build step: three.js (pinned to 0.187.0) and the `rocketbox-threejs` loader (pinned to 0.3.0), both from jsDelivr through one import map. `loadAvatar` loads one avatar, `loadClipSet` its clip set, and `AvatarAnimator` plays `idle`; the button plays `wave` once and goes back to `idle`.
+One `index.html`, no install and no build step: three.js (pinned to 0.188.0) and the `rocketbox-threejs` loader (pinned to 0.3.0), both from jsDelivr through one import map. `loadAvatar` loads one avatar, `loadClipSet` its clip set, and `AvatarAnimator` plays `idle`; the button plays `wave` once and goes back to `idle`.
 
 ![Screenshot](screenshot.jpg)
 
