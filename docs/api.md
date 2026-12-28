@@ -105,7 +105,7 @@ When `options.signal` aborts, the promise rejects with the signal's reason: a `D
 
 With a signal, a stock `GLTFLoader` fetches the file through `fetch` instead of three's `FileLoader`, which cannot cancel one load on its own. The loader's `path`, `resourcePath`, `requestHeader` and `withCredentials` are honoured, and so is its `LoadingManager`: the URL modifier applies, the manager sees one item (the resolved URL), and on three r179 and later `manager.abort()` stops the fetch too (the load then fails as it would without a signal). An aborted load ends its manager item without calling `onError`. A failed response throws an error shaped like three's `HttpError` (with `response`), kept as the `cause`. Two differences from a load without a signal: three's `Cache` is not used, and two loads of one URL at the same time download it twice, where `FileLoader` shares one request.
 
-A loader that is not a stock `GLTFLoader` (a subclass with its own `load` or `loadAsync`, adding auth or a cache, say, or an object of another shape) loads through its own `loadAsync` as usual: the call still rejects at once on abort, but the download runs to its end, and the file is freed when it arrives.
+A loader that is not a stock `GLTFLoader` (a subclass with its own `load` or `loadAsync`, adding auth or a cache, say, or an object of another shape) loads through its own `loadAsync` as usual: the call still rejects at once on abort, but the download runs to its end, and the file is freed when it arrives. The aborted call stops receiving progress events even while that download continues.
 
 ```ts
 let latest: AbortController | undefined;

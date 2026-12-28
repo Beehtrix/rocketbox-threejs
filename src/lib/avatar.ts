@@ -92,7 +92,7 @@ export interface LoadAvatarOptions extends AvatarOptions {
   loader?: GLTFLoader;
   /**
    * Passed to `GLTFLoader.loadAsync`; with a `signal`, called as the bytes
-   * arrive. On a compressed response `event.total` is the compressed
+   * arrive until the signal aborts. On a compressed response `event.total` is the compressed
    * Content-Length while `event.loaded` counts decoded bytes, so
    * `loaded / total` can reach 1 early; divide by the decoded size when you
    * know it.
@@ -373,7 +373,13 @@ export async function loadGltf(
   try {
     if (!signal) return await loader.loadAsync(url, onProgress);
     const stock = loader.load === GLTFLoader.prototype.load && loader.loadAsync === GLTFLoader.prototype.loadAsync;
-    const loading = stock ? fetchGltf(url, loader, signal, onProgress) : loader.loadAsync(url, onProgress);
+    // A custom loader can keep downloading after its caller has moved on.
+    const progress = onProgress
+      ? (event: ProgressEvent) => {
+          if (!signal.aborted) onProgress(event);
+        }
+      : undefined;
+    const loading = stock ? fetchGltf(url, loader, signal, progress) : loader.loadAsync(url, progress);
     return await untilAborted(loading, signal, freeLate);
   } catch (cause) {
     if (signal?.aborted) throw signal.reason;

@@ -29,6 +29,7 @@ Fixes and documentation after 0.3.0, nearly all from outside contributors, and o
 - Demo: "Animations could not load for this avatar." shows again after stepping to the next avatar and back before it arrives; the cancelled load had hidden it. Thanks to [@emirhanayyildiz](https://github.com/emirhanayyildiz) ([#351](https://github.com/ch-bas/rocketbox-threejs/pull/351), [#346](https://github.com/ch-bas/rocketbox-threejs/issues/346)).
 - `fetch-avatars`: a `--base` that is not an `http(s)` URL (`foo`, `localhost:8080`, `file:///…`) gives a line that names the option and the value, in place of a bare "Invalid URL". Thanks to [@gavloz-dev](https://github.com/gavloz-dev) ([#355](https://github.com/ch-bas/rocketbox-threejs/pull/355), [#348](https://github.com/ch-bas/rocketbox-threejs/issues/348)).
 - The nine translated READMEs say under Privacy, as the English one does, that the demo footer's Don't count me switch sets `skipgc`, so no counting requests are sent. Thanks to [@JayChauhan2](https://github.com/JayChauhan2) ([#354](https://github.com/ch-bas/rocketbox-threejs/pull/354), [#350](https://github.com/ch-bas/rocketbox-threejs/issues/350)).
+- `loadAvatar` stops calling `onProgress` once its signal aborts, even when a custom loader keeps downloading. Thanks to [@guobingke](https://github.com/guobingke) ([#370](https://github.com/ch-bas/rocketbox-threejs/pull/370)).
 
 ## [0.3.0] - 2026-12-24
 
